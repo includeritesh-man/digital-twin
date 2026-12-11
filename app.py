@@ -4,6 +4,7 @@ from tools import tools, handle_tool_calls
 from styles import CSS, JS, EXAMPLES
 from dotenv import load_dotenv
 import gradio as gr
+from fastapi.responses import PlainTextResponse
 
 load_dotenv(override=True)
 
@@ -13,6 +14,12 @@ openai = OpenAI()
 
 system = [{"role": "system", "content": TWIN_SYSTEM_PROMPT}]
 
+def read_logs():
+    try:
+        with open("notifications.txt", "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return "No logs found"
 
 def chat(message, history):
     messages = system + history + [{"role": "user", "content": message}]
@@ -27,12 +34,34 @@ def chat(message, history):
     return response.choices[0].message.content
 
 
-if __name__ == "__main__":
-    gr.ChatInterface(
-        chat,
+with gr.Blocks(theme=gr.themes.Base(), css=CSS, js=JS) as demo:
+    gr.Markdown("# Digital Twin")
+    gr.Markdown("Talk to my AI twin about my career")
+
+    chat_ui = gr.ChatInterface(
+        fn=chat,
         examples=EXAMPLES,
         cache_examples=False,
-        title="Digital Twin",
-        description="Talk to my AI twin about my career",
         chatbot=gr.Chatbot(show_label=False),
-    ).launch(server_name="0.0.0.0",server_port=7860,css=CSS, js=JS, theme=gr.themes.Base())
+    )
+
+    gr.Markdown("## Logs")
+
+    logs = gr.Textbox(
+        label="Application Logs",
+        lines=15,
+        interactive=False
+    )
+
+    refresh_btn = gr.Button("Refresh Logs")
+
+    refresh_btn.click(
+        fn=read_logs,
+        outputs=logs
+    )
+
+if __name__ == "__main__":
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=7860
+    )
