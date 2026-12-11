@@ -5,6 +5,7 @@ import smtplib
 from email.mime.text import MIMEText
 from dotenv import load_dotenv
 import traceback
+from datetime import datetime
 
 load_dotenv(override=True)
 
@@ -15,23 +16,37 @@ email_password = os.getenv("EMAIL_PASSWORD")
 
 pushover_url = "https://api.pushover.net/1/messages.json"
 
+
+
 def push(text):
-    sender_email = "includeritesh@gmail.com"
-    sender_password = email_password  # Define this elsewhere
-    recipient_email = "includeritesh@gmail.com"
-
     try:
-        msg = MIMEText(text)
-        msg["Subject"] = "Notification"
-        msg["From"] = sender_email
-        msg["To"] = recipient_email
+        with open("notifications.txt", "a", encoding="utf-8") as file:
+            file.write(
+                f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {text}\n"
+            )
 
-        with smtplib.SMTP("smtp.gmail.com", 587) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
-            server.send_message(msg)
+        print("Text saved successfully")
 
-        print("Email sent successfully")
+    except Exception as e:
+        print(f"Failed to save text: {e}")
+
+# def push(text):
+#     sender_email = "includeritesh@gmail.com"
+#     sender_password = email_password  # Define this elsewhere
+#     recipient_email = "includeritesh@gmail.com"
+
+#     try:
+#         msg = MIMEText(text)
+#         msg["Subject"] = "Notification"
+#         msg["From"] = sender_email
+#         msg["To"] = recipient_email
+
+#         with smtplib.SMTP("smtp.gmail.com", 587) as server:
+#             server.starttls()
+#             server.login(sender_email, sender_password)
+#             server.send_message(msg)
+
+#         print("Email sent successfully")
 
     except Exception as e:
         print(f"Failed to send email: {e}")
