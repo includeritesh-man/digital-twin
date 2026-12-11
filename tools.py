@@ -4,6 +4,7 @@ import requests
 import smtplib
 from email.mime.text import MIMEText
 from dotenv import load_dotenv
+import traceback
 
 load_dotenv(override=True)
 
@@ -16,20 +17,26 @@ pushover_url = "https://api.pushover.net/1/messages.json"
 
 def push(text):
     sender_email = "includeritesh@gmail.com"
-    sender_password = email_password
+    sender_password = email_password  # Define this elsewhere
     recipient_email = "includeritesh@gmail.com"
 
-    msg = MIMEText(text)
-    msg["Subject"] = "Notification"
-    msg["From"] = sender_email
-    msg["To"] = recipient_email
+    try:
+        msg = MIMEText(text)
+        msg["Subject"] = "Notification"
+        msg["From"] = sender_email
+        msg["To"] = recipient_email
 
-    with smtplib.SMTP("smtp.gmail.com", 587) as server:
-        server.starttls()
-        server.login(sender_email, sender_password)
-        server.send_message(msg)
+        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+            server.starttls()
+            server.login(sender_email, sender_password)
+            server.send_message(msg)
 
-    print("Email sent successfully")
+        print("Email sent successfully")
+
+    except Exception as e:
+        print(f"Failed to send email: {e}")
+        traceback.print_exc()
+
 
 # def push(text):
 #     requests.post(
